@@ -1,0 +1,106 @@
+
+/* ==============================
+   REGISTER PAGE
+================================ */
+
+.register-card {
+    width: 100%;
+    max-width: 480px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 35px 38px;
+}
+
+.register-card .login-title {
+    margin-bottom: 5px;
+}
+
+.register-card .login-description {
+    margin-bottom: 22px;
+}
+
+/* Form fields */
+
+.register-card .form-group {
+    margin-bottom: 15px;
+}
+
+.register-card .form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 7px;
+    color: var(--text-primary);
+}
+
+.register-card .form-group input,
+.register-card .form-group select {
+    width: 100%;
+    height: 45px;
+    padding: 0 13px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: #FFFFFF;
+    color: var(--text-primary);
+    transition: 0.2s ease;
+}
+
+.register-card .form-group input:focus,
+.register-card .form-group select:focus {
+    border-color: var(--secondary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 166, 0.10);
+}
+
+/* Buttons */
+
+.register-card .login-button {
+    width: 100%;
+    margin-top: 8px;
+}
+
+.register-card .register-button {
+    display: block;
+    width: 100%;
+    text-align: center;
+    padding: 12px;
+    border: 1px solid var(--secondary);
+    border-radius: var(--radius-md);
+    color: var(--primary);
+    font-weight: 600;
+    font-size: 14px;
+    transition: 0.2s ease;
+}
+
+.register-card .register-button:hover {
+    background: #EAF1F9;
+}
+
+/* Messages */
+
+.register-card .login-message {
+    padding: 12px;
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    margin-bottom: 18px;
+}
+
+.register-card .login-message.error {
+    background: #FEE2E2;
+    color: #991B1B;
+    border: 1px solid #FECACA;
+}
+
+.register-card .login-message.success {
+    background: #DCFCE7;
+    color: #166534;
+    border: 1px solid #BBF7D0;
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+    .register-card {
+        max-height: none;
+        padding: 28px 22px;
+    }
+}
