@@ -4,7 +4,7 @@
 $host = "localhost";
 $username = "root";
 $password = "admin";
-$database = "sistem_koperasi";
+$database = "koperasi_sekolah";
 
 $conn = new mysqli(
     $host,

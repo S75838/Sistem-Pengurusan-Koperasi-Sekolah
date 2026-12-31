@@ -4,7 +4,7 @@ session_start();
 
 if (
     !isset($_SESSION["user_id"]) ||
-    $_SESSION["role"] !== "PRESIDEN"
+    $_SESSION["role"] !== "president"
 ) {
     header("Location: ../pages/login.php");
     exit();

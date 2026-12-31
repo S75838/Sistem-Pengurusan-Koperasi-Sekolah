@@ -19,7 +19,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $confirm_password = $_POST["confirm_password"] ?? "";
     $phone = trim($_POST["phone_number"] ?? "");
     $role = $_POST["role"] ?? "";
-    $email = trim($_POST["email_delima"] ?? "");
+    $email = trim($_POST["email"] ?? "");
 
     if (
         $username === "" ||
@@ -28,62 +28,60 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $phone === "" ||
         $role === ""
     ) {
+
         $error = "Sila lengkapkan semua maklumat yang diperlukan.";
 
-    } elseif (!in_array($role, ["GURU", "IBU_BAPA"], true)) {
+    } elseif (!in_array($role, ["teacher", "parent"], true)) {
+
         $error = "Jenis pengguna tidak sah.";
 
     } elseif ($password !== $confirm_password) {
+
         $error = "Pengesahan kata laluan tidak sepadan.";
 
     } elseif (strlen($password) < 8) {
+
         $error = "Kata laluan mestilah sekurang-kurangnya 8 aksara.";
 
     } elseif (!preg_match('/^[0-9+\-\s]{9,20}$/', $phone)) {
+
         $error = "Format nombor telefon tidak sah.";
 
-    } elseif (
-        $role === "GURU" &&
-        (
-            $email === "" ||
-            !filter_var($email, FILTER_VALIDATE_EMAIL)
-        )
-    ) {
-        $error = "Sila masukkan email DELIMa yang sah.";
+    } elseif ($email === "" || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+
+        $error = "Sila masukkan email yang sah.";
 
     } else {
 
-        $emailValue = ($role === "GURU") ? $email : null;
-
+        // Semak username dan email telah digunakan atau belum
         $check = $conn->prepare(
-            "SELECT user_id FROM users
-             WHERE username = ?
-             OR (? IS NOT NULL AND email_delima = ?)"
+            "SELECT user_id
+             FROM users
+             WHERE username = ? OR email = ?
+             LIMIT 1"
         );
 
-        $check->bind_param(
-            "sss",
-            $username,
-            $emailValue,
-            $emailValue
-        );
-
+        $check->bind_param("ss", $username, $email);
         $check->execute();
+
         $existing = $check->get_result();
 
         if ($existing->num_rows > 0) {
-            $error = "Username atau email DELIMa telah digunakan.";
+
+            $error = "Username atau email telah digunakan.";
 
         } else {
 
+            // Hash password
             $hashedPassword = password_hash(
                 $password,
                 PASSWORD_DEFAULT
             );
 
+            // Daftar akaun pengguna
             $stmt = $conn->prepare(
                 "INSERT INTO users
-                (username, password, email_delima, phone_number, role)
+                (username, password, email, phone_number, role)
                 VALUES (?, ?, ?, ?, ?)"
             );
 
@@ -91,15 +89,19 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 "sssss",
                 $username,
                 $hashedPassword,
-                $emailValue,
+                $email,
                 $phone,
                 $role
             );
 
             if ($stmt->execute()) {
+
                 $success = "Pendaftaran berjaya! Sila log masuk.";
+
             } else {
+
                 $error = "Pendaftaran gagal. Sila cuba lagi.";
+
             }
 
             $stmt->close();
@@ -114,6 +116,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 <html lang="ms">
 
 <head>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -125,6 +128,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     <link rel="stylesheet"
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
 </head>
 
 <body>
@@ -180,9 +184,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             </p>
 
             <?php if ($error !== ""): ?>
+
                 <div class="login-message error">
                     <?php echo htmlspecialchars($error); ?>
                 </div>
+
             <?php endif; ?>
 
             <?php if ($success !== ""): ?>
@@ -196,15 +202,18 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     margin-bottom: 18px;
                     font-size: 14px;
                 ">
+
                     <i class="fa-solid fa-circle-check"></i>
+
                     <?php echo htmlspecialchars($success); ?>
 
                     <br><br>
 
                     <a href="login.php"
-                    style="font-weight: 600; color: #166534;">
+                       style="font-weight: 600; color: #166534;">
                         Log Masuk Sekarang
                     </a>
+
                 </div>
 
             <?php endif; ?>
@@ -212,71 +221,103 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             <form method="POST" action="register.php">
 
                 <div class="form-group">
-                    <label>Jenis Pengguna</label>
+
+                    <label for="role">Jenis Pengguna</label>
 
                     <select name="role" id="role" required>
+
                         <option value="">Pilih jenis pengguna</option>
-                        <option value="GURU"
-                            <?php echo (($_POST["role"] ?? "") === "GURU") ? "selected" : ""; ?>>
+
+                        <option value="teacher"
+                            <?php echo (($_POST["role"] ?? "") === "teacher") ? "selected" : ""; ?>>
                             Guru
                         </option>
-                        <option value="IBU_BAPA"
-                            <?php echo (($_POST["role"] ?? "") === "IBU_BAPA") ? "selected" : ""; ?>>
+
+                        <option value="parent"
+                            <?php echo (($_POST["role"] ?? "") === "parent") ? "selected" : ""; ?>>
                             Ibu Bapa
                         </option>
+
                     </select>
+
                 </div>
 
                 <div class="form-group" id="emailGroup">
-                    <label for="email_delima">Email DELIMa</label>
 
-                    <input type="email"
-                           id="email_delima"
-                           name="email_delima"
-                           placeholder="Masukkan email DELIMa"
-                           value="<?php echo htmlspecialchars($_POST["email_delima"] ?? ""); ?>">
+                    <label for="email">Email</label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="Masukkan email"
+                        value="<?php echo htmlspecialchars($_POST["email"] ?? ""); ?>"
+                        required
+                    >
+
                 </div>
 
                 <div class="form-group">
+
                     <label for="username">Nama Pengguna</label>
 
-                    <input type="text"
-                           id="username"
-                           name="username"
-                           placeholder="Masukkan nama pengguna"
-                           value="<?php echo htmlspecialchars($_POST["username"] ?? ""); ?>"
-                           required>
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        placeholder="Masukkan nama pengguna"
+                        maxlength="100"
+                        value="<?php echo htmlspecialchars($_POST["username"] ?? ""); ?>"
+                        required
+                    >
+
                 </div>
 
                 <div class="form-group">
+
                     <label for="phone_number">Nombor Telefon</label>
 
-                    <input type="tel"
-                           id="phone_number"
-                           name="phone_number"
-                           placeholder="Contoh: 0123456789"
-                           value="<?php echo htmlspecialchars($_POST["phone_number"] ?? ""); ?>"
-                           required>
+                    <input
+                        type="tel"
+                        id="phone_number"
+                        name="phone_number"
+                        placeholder="Contoh: 0123456789"
+                        maxlength="20"
+                        value="<?php echo htmlspecialchars($_POST["phone_number"] ?? ""); ?>"
+                        required
+                    >
+
                 </div>
 
                 <div class="form-group">
+
                     <label for="password">Kata Laluan</label>
 
-                    <input type="password"
-                           id="password"
-                           name="password"
-                           placeholder="Minimum 8 aksara"
-                           required>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Minimum 8 aksara"
+                        minlength="8"
+                        required
+                    >
+
                 </div>
 
                 <div class="form-group">
-                    <label for="confirm_password">Pengesahan Kata Laluan</label>
 
-                    <input type="password"
-                           id="confirm_password"
-                           name="confirm_password"
-                           placeholder="Masukkan semula kata laluan"
-                           required>
+                    <label for="confirm_password">
+                        Pengesahan Kata Laluan
+                    </label>
+
+                    <input
+                        type="password"
+                        id="confirm_password"
+                        name="confirm_password"
+                        placeholder="Masukkan semula kata laluan"
+                        required
+                    >
+
                 </div>
 
                 <button type="submit" class="login-button">
@@ -296,8 +337,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         </div>
 
         <footer class="login-footer">
+
             &copy; <?php echo date("Y"); ?>
             Koperasi SMKTM2 Besut Berhad
+
         </footer>
 
     </section>

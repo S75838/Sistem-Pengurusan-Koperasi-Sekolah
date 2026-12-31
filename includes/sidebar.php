@@ -4,12 +4,13 @@ $currentPage = basename($_SERVER["PHP_SELF"]);
 $role = $_SESSION["role"] ?? "";
 
 $menus = [
-    "PRESIDEN" => [
+
+    "president" => [
         "Utama" => [
-            ["label" => "Dashboard", "icon" => "fa-house", "url" => "presiden.php"]
+            ["label" => "Dashboard", "icon" => "fa-house", "url" => "../dashboards/presiden.php"]
         ],
         "Pengurusan" => [
-            ["label" => "Pengguna", "icon" => "fa-users", "url" => "#"],
+            ["label" => "Pengguna", "icon" => "fa-users", "url" => "../pages/senarai-pengguna.php"],
             ["label" => "Murid", "icon" => "fa-user-graduate", "url" => "#"],
             ["label" => "Keahlian", "icon" => "fa-id-card", "url" => "#"],
             ["label" => "Mesyuarat", "icon" => "fa-calendar", "url" => "#"]
@@ -19,9 +20,66 @@ $menus = [
         ]
     ],
 
-    "IBU_BAPA" => [
+    "secretary" => [
         "Utama" => [
-            ["label" => "Dashboard", "icon" => "fa-house", "url" => "ibu-bapa.php"]
+            ["label" => "Dashboard", "icon" => "fa-house", "url" => "setiausaha.php"]
+        ],
+        "Pengurusan" => [
+            ["label" => "Mesyuarat", "icon" => "fa-calendar", "url" => "#"],
+            ["label" => "Minit Mesyuarat", "icon" => "fa-file-lines", "url" => "#"]
+        ]
+    ],
+
+   
+    "treasurer" => [
+        "Utama" => [
+            ["label" => "Dashboard", "icon" => "fa-house", "url" => "../dashboards/bendahari.php"]
+        ],
+        "Pengurusan Keahlian" => [
+            ["label" => "Senarai Keahlian", "icon" => "fa-users", "url" => "../pages/senarai-keahlian.php"]
+        ],
+        "Pengurusan Kewangan" => [
+            ["label" => "Yuran", "icon" => "fa-coins", "url" => "#"],
+            ["label" => "Dividen", "icon" => "fa-chart-column", "url" => "#"],
+            ["label" => "Laporan Kewangan", "icon" => "fa-file-lines", "url" => "#"]
+        ]
+    ],
+
+
+    "committee" => [
+        "Utama" => [
+            ["label" => "Dashboard", "icon" => "fa-house", "url" => "ajk.php"]
+        ]
+    ],
+
+    "staff" => [
+        "Utama" => [
+            ["label" => "Dashboard", "icon" => "fa-house", "url" => "staf.php"]
+        ]
+    ],
+
+    
+    "teacher" => [
+        "Utama" => [
+            ["label" => "Dashboard", "icon" => "fa-house", "url" => "../dashboards/guru.php"]
+        ],
+        "Akaun" => [
+            ["label" => "Profil Saya", "icon" => "fa-user-pen", "url" => "../pages/profil.php"]
+        ],
+        "Rekod Koperasi" => [
+            ["label" => "Keahlian", "icon" => "fa-id-card", "url" => "#"],
+            ["label" => "Yuran", "icon" => "fa-coins", "url" => "#"],
+            ["label" => "Dividen", "icon" => "fa-chart-column", "url" => "#"]
+        ]
+    ],
+
+
+    "parent" => [
+        "Utama" => [
+            ["label" => "Dashboard", "icon" => "fa-house", "url" => "../dashboards/ibu-bapa.php"]
+        ],
+        "Akaun" => [
+            ["label" => "Profil Saya", "icon" => "fa-user-pen", "url" => "../pages/profil.php"]
         ],
         "Pengurusan Anak" => [
             ["label" => "Maklumat Anak", "icon" => "fa-child", "url" => "../pages/tambah-anak.php"]
@@ -59,7 +117,7 @@ $roleMenus = $menus[$role] ?? [];
             <?php foreach ($items as $item): ?>
 
                 <a href="<?php echo htmlspecialchars($item["url"]); ?>"
-                   class="<?php echo $currentPage === $item["url"] ? 'active' : ''; ?>">
+                   class="<?php echo $currentPage === basename($item["url"]) ? 'active' : ''; ?>">
 
                     <i class="fa-solid <?php echo htmlspecialchars($item["icon"]); ?>"></i>
 

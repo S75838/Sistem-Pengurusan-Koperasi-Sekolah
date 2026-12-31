@@ -11,11 +11,15 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $username = trim($_POST["username"] ?? "");
     $password = $_POST["password"] ?? "";
 
+    // Semak input kosong
     if ($username === "" || $password === "") {
+
         $error = "Sila masukkan username dan password.";
+
     } else {
 
-        $sql = "SELECT user_id, username, password, role, status
+        // Cari pengguna dalam database
+        $sql = "SELECT user_id, username, password, role
                 FROM users
                 WHERE username = ?
                 LIMIT 1";
@@ -30,10 +34,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
             $user = $result->fetch_assoc();
 
-            if (
-                password_verify($password, $user["password"]) &&
-                $user["status"] === "AKTIF"
-            ) {
+            // Sahkan password
+            if (password_verify($password, $user["password"])) {
 
                 session_regenerate_id(true);
 
@@ -41,50 +43,53 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $_SESSION["username"] = $user["username"];
                 $_SESSION["role"] = $user["role"];
 
+                // Redirect berdasarkan role
                 switch ($user["role"]) {
 
-                    case "PRESIDEN":
+                    case "president":
                         header("Location: ../dashboards/presiden.php");
-                        break;
+                        exit();
 
-                    case "SETIAUSAHA":
+                    case "secretary":
                         header("Location: ../dashboards/setiausaha.php");
-                        break;
+                        exit();
 
-                    case "BENDAHARI":
+                    case "treasurer":
                         header("Location: ../dashboards/bendahari.php");
-                        break;
+                        exit();
 
-                    case "AJK":
+                    case "committee":
                         header("Location: ../dashboards/ajk.php");
-                        break;
+                        exit();
 
-                    case "STAF":
+                    case "staff":
                         header("Location: ../dashboards/staf.php");
-                        break;
+                        exit();
 
-                    case "GURU":
+                    case "teacher":
                         header("Location: ../dashboards/guru.php");
-                        break;
+                        exit();
 
-                    case "IBU_BAPA":
+                    case "parent":
                         header("Location: ../dashboards/ibu-bapa.php");
-                        break;
+                        exit();
 
                     default:
                         session_destroy();
-                        header("Location: login.php");
+                        $error = "Role pengguna tidak sah.";
                         break;
                 }
 
-                exit();
-
             } else {
+
                 $error = "Username atau password tidak sah.";
+
             }
 
         } else {
+
             $error = "Username atau password tidak sah.";
+
         }
 
         $stmt->close();
@@ -94,7 +99,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
 <!DOCTYPE html>
 <html lang="ms">
+
 <head>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -105,18 +112,23 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
 </head>
 
 <body>
 
 <div class="login-page">
 
+    <!-- Bahagian Branding -->
     <section class="login-brand">
+
         <div class="brand-content">
 
             <div class="brand-logo">
+
                 <img src="../assets/images/logo-koperasi.png"
                      alt="Logo Koperasi">
+
             </div>
 
             <h1>Sistem Pengurusan Koperasi Sekolah</h1>
@@ -143,9 +155,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 </div>
 
             </div>
+
         </div>
+
     </section>
 
+
+    <!-- Bahagian Login -->
     <section class="login-form-section">
 
         <div class="login-card">
@@ -156,77 +172,130 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 Sila masukkan maklumat akaun anda untuk meneruskan.
             </p>
 
-            <div id="loginMessage" class="login-message"
-                 style="<?php echo $error ? 'display:block;' : 'display:none;'; ?>">
-                <?php echo htmlspecialchars($error); ?>
-            </div>
 
-            <form id="loginForm" method="POST" action="login.php">
+            <!-- Mesej Error -->
+            <?php if ($error !== ""): ?>
 
+                <div id="loginMessage"
+                     class="login-message error">
+
+                    <?php echo htmlspecialchars($error); ?>
+
+                </div>
+
+            <?php endif; ?>
+
+
+            <form id="loginForm"
+                  method="POST"
+                  action="login.php">
+
+                <!-- Username -->
                 <div class="form-group">
-                    <label for="username">Nama Pengguna</label>
+
+                    <label for="username">
+                        Nama Pengguna
+                    </label>
 
                     <div class="input-wrapper">
+
                         <i class="fa-solid fa-user input-icon"></i>
 
-                        <input type="text"
-                               id="username"
-                               name="username"
-                               placeholder="Masukkan nama pengguna"
-                               value="<?php echo htmlspecialchars($_POST['username'] ?? ''); ?>"
-                               required>
+                        <input
+                            type="text"
+                            id="username"
+                            name="username"
+                            placeholder="Masukkan nama pengguna"
+                            value="<?php echo htmlspecialchars($_POST["username"] ?? ""); ?>"
+                            required
+                        >
+
                     </div>
+
                 </div>
 
+
+                <!-- Password -->
                 <div class="form-group">
-                    <label for="password">Kata Laluan</label>
+
+                    <label for="password">
+                        Kata Laluan
+                    </label>
 
                     <div class="input-wrapper">
+
                         <i class="fa-solid fa-lock input-icon"></i>
 
-                        <input type="password"
-                               id="password"
-                               name="password"
-                               placeholder="Masukkan kata laluan"
-                               required>
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Masukkan kata laluan"
+                            required
+                        >
 
-                        <button type="button"
-                                id="togglePassword"
-                                class="toggle-password"
-                                aria-label="Papar kata laluan">
-                            <i class="fa-solid fa-eye" id="eyeIcon"></i>
+                        <button
+                            type="button"
+                            id="togglePassword"
+                            class="toggle-password"
+                            aria-label="Papar kata laluan"
+                        >
+
+                            <i class="fa-solid fa-eye"
+                               id="eyeIcon"></i>
+
                         </button>
+
                     </div>
+
                 </div>
 
-                <button type="submit" class="login-button">
+
+                <!-- Login Button -->
+                <button type="submit"
+                        class="login-button">
+
+                    <i class="fa-solid fa-right-to-bracket"></i>
                     Log Masuk
+
                 </button>
 
             </form>
+
 
             <div class="login-divider">
                 <span>atau</span>
             </div>
 
-            <a href="register.php" class="register-button">
+
+            <!-- Register Button -->
+            <a href="register.php"
+               class="register-button">
+
+                <i class="fa-solid fa-user-plus"></i>
                 Daftar Akaun
+
             </a>
 
+
             <p class="register-note">
-                Pendaftaran hanya dibuka untuk Guru dan Ibu Bapa.
+                Pendaftaran akaun hanya dibuka untuk Guru dan Ibu Bapa.
             </p>
 
         </div>
 
+
         <footer class="login-footer">
+
             &copy; <?php echo date("Y"); ?>
             Koperasi SMKTM2 Besut Berhad
+
         </footer>
 
     </section>
 
 </div>
+
 
 <script src="../assets/js/login.js"></script>
 

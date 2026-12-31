@@ -3,13 +3,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const roleSelect = document.getElementById("role");
     const emailGroup = document.getElementById("emailGroup");
-    const emailInput = document.getElementById("email_delima");
+    const emailInput = document.getElementById("email");
 
     function updateRegistrationForm() {
 
         const selectedRole = roleSelect.value;
 
-        if (selectedRole === "GURU") {
+        if (selectedRole === "teacher" || selectedRole === "parent") {
 
             emailGroup.style.display = "block";
             emailInput.required = true;
